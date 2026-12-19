@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050810">
+<title>برداشت میدانی و ممیزی اصناف — پرزنت</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#050810;
+    --card:rgba(255,255,255,.045);
+    --card2:rgba(255,255,255,.07);
+    --stroke:rgba(255,255,255,.09);
+    --txt:#e9eeff;
+    --muted:#8d9ab8;
+    --teal:#33e0c6;
+    --indigo:#7a8cff;
+    --amber:#ffc46b;
+    --rose:#ff7a9c;
+    --top:calc(58px + env(safe-area-inset-top));
+    --bot:calc(84px + env(safe-area-inset-bottom));
+  }
+  html,body{height:100%;margin:0;background:var(--bg);color:var(--txt);
+    font-family:'Vazirmatn','IRANSans',Tahoma,system-ui,-apple-system,sans-serif;
+    direction:rtl;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
+  body::before{content:'';position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(900px 620px at 88% -12%,rgba(122,140,255,.24),transparent 62%),
+      radial-gradient(760px 520px at 2% 106%,rgba(51,224,198,.17),transparent 62%),
+      radial-gradient(520px 380px at 50% 45%,rgba(122,140,255,.07),transparent 70%),
+      linear-gradient(180deg,#050810,#070c1a 55%,#04060d)}
+  body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+                     linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+    background-size:40px 40px;
+    -webkit-mask-image:radial-gradient(circle at 50% 38%,#000 0%,transparent 76%);
+    mask-image:radial-gradient(circle at 50% 38%,#000 0%,transparent 76%)}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;
+    gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+  .topbar::before{content:'';position:absolute;inset:0;z-index:-1;
+    background:linear-gradient(180deg,rgba(5,8,16,.9),rgba(5,8,16,.35));
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    border-bottom:1px solid rgba(255,255,255,.06)}
+  .brand{display:flex;align-items:center;gap:9px;min-width:0}
+  .logo{width:30px;height:30px;border-radius:9px;flex:none;position:relative;
+    background:linear-gradient(135deg,var(--teal),var(--indigo));
+    box-shadow:0 0 18px rgba(51,224,198,.35)}
+  .logo::after{content:'';position:absolute;inset:9px;border-radius:50%;border:2px solid rgba(5,8,16,.75)}
+  .brand b{display:block;font-size:13px;font-weight:700;line-height:1.3}
+  .brand small{display:block;font-size:9.5px;color:var(--muted);font-weight:400}
+  .counter{font-size:11.5px;font-weight:600;color:var(--muted);background:var(--card);
+    border:1px solid var(--stroke);padding:5px 11px;border-radius:99px;white-space:nowrap}
+  .progress{position:fixed;top:0;left:0;right:0;z-index:41;height:2px;background:rgba(255,255,255,.06)}
+  .progress i{display:block;height:100%;width:11%;border-radius:0 99px 99px 0;
+    background:linear-gradient(90deg,var(--indigo),var(--teal));
+    box-shadow:0 0 12px rgba(51,224,198,.7);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+
+  /* ---------- deck ---------- */
+  .deck{position:fixed;inset:0;z-index:10}
+  .slide{position:absolute;top:var(--top);bottom:var(--bot);left:0;right:0;
+    padding:16px 18px 6px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    opacity:0;transform:translateY(20px) scale(.985);pointer-events:none;
+    transition:opacity .42s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+  .slide::-webkit-scrollbar{display:none}
+  .slide.active{opacity:1;transform:none;pointer-events:auto;z-index:2}
+  .inner{max-width:680px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:14px;padding-bottom:8px}
+  .inner.top{justify-content:flex-start}
+
+  /* ---------- typography ---------- */
+  .kicker{font-size:10.5px;font-weight:700;letter-spacing:.14em;color:var(--teal);text-transform:uppercase}
+  h1{font-size:clamp(22px,7.2vw,34px);line-height:1.42;font-weight:800;margin:0;letter-spacing:-.01em}
+  h2{font-size:clamp(19px,5.6vw,26px);line-height:1.45;font-weight:800;margin:0}
+  h3{font-size:14px;font-weight:700;margin:0;line-height:1.5}
+  p{margin:0;font-size:12.5px;line-height:1.95;color:var(--muted);font-weight:400}
+  .grad{background:linear-gradient(100deg,var(--teal),var(--indigo) 60%,#c8b6ff);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .badge{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:600;
+    color:var(--teal);background:rgba(51,224,198,.1);border:1px solid rgba(51,224,198,.28);
+    padding:6px 12px;border-radius:99px;width:fit-content}
+  .badge .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
+
+  /* ---------- cards ---------- */
+  .card{background:var(--card);border:1px solid var(--stroke);border-radius:18px;padding:14px 15px;
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);position:relative;overflow:hidden}
+  .card.ico{display:flex;align-items:flex-start;gap:11px}
+  .card.ico .em{width:34px;height:34px;flex:none;border-radius:11px;display:grid;place-items:center;
+    background:linear-gradient(135deg,rgba(122,140,255,.22),rgba(51,224,198,.16));
+    border:1px solid rgba(255,255,255,.1);font-size:15px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .stat{background:var(--card);border:1px solid var(--stroke);border-radius:16px;padding:12px 13px}
+  .stat b{display:block;font-size:20px;font-weight:800;line-height:1.3;
+    background:linear-gradient(100deg,var(--teal),var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat span{display:block;font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.6}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{font-size:10.5px;font-weight:500;color:#c6d0ea;background:rgba(255,255,255,.05);
+    border:1px solid var(--stroke);padding:6px 11px;border-radius:99px}
+  .chip.hot{color:#0a1120;background:linear-gradient(120deg,var(--teal),#8ff0e0);border-color:transparent;font-weight:700}
+  .chip.soft{color:var(--indigo);background:rgba(122,140,255,.1);border-color:rgba(122,140,255,.3)}
+
+  /* ---------- flow / steps ---------- */
+  .steps{display:flex;flex-direction:column;gap:2px}
+  .step{display:flex;gap:12px;align-items:flex-start;position:relative;padding-bottom:14px}
+  .step:last-child{padding-bottom:0}
+  .step::before{content:'';position:absolute;right:15px;top:32px;bottom:0;width:1.5px;
+    background:linear-gradient(180deg,rgba(51,224,198,.5),rgba(122,140,255,.1))}
+  .step:last-child::before{display:none}
+  .step .num{width:32px;height:32px;flex:none;border-radius:11px;display:grid;place-items:center;
+    font-size:12.5px;font-weight:800;color:#06121f;background:linear-gradient(135deg,var(--teal),#9be8ff);
+    box-shadow:0 6px 18px rgba(51,224,198,.22);z-index:1}
+  .step .txt b{display:block;font-size:12.5px;font-weight:700;line-height:1.6}
+  .step .txt span{display:block;font-size:11px;color:var(--muted);line-height:1.8}
+
+  /* ---------- cover art ---------- */
+  .cover-art{position:relative;height:150px;border-radius:22px;overflow:hidden;
+    border:1px solid var(--stroke);background:linear-gradient(160deg,#0b1226,#070c18)}
+  .cover-art svg{width:100%;height:100%;display:block}
+
+  /* ---------- phone mockup ---------- */
+  .phonewrap{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .hint{font-size:10.5px;color:var(--muted);display:flex;align-items:center;gap:7px}
+  .hint b{color:var(--teal);font-weight:700}
+  .phone{width:min(88vw,320px);height:min(60dvh,540px);flex:none;position:relative;
+    border-radius:38px;padding:9px;background:linear-gradient(160deg,#1b2340,#0a0f1d 60%,#060a14);
+    border:1px solid rgba(255,255,255,.13);
+    box-shadow:0 28px 60px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.6) inset,0 0 42px rgba(122,140,255,.14)}
+  .screen{position:relative;width:100%;height:100%;border-radius:30px;overflow:hidden;background:#080d18;font-size:11px}
+  .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:82px;height:19px;
+    border-radius:99px;background:#05070f;z-index:30;border:1px solid rgba(255,255,255,.05)}
+  .mapwrap{position:absolute;inset:0}
+  .mapwrap svg{width:100%;height:100%;display:block}
+  .mapui{position:absolute;z-index:5}
+  .mapui.search{top:30px;left:10px;right:10px;display:flex;gap:6px}
+  .mapui.search .sbar{flex:1;background:rgba(8,13,24,.86);border:1px solid rgba(255,255,255,.12);
+    border-radius:11px;padding:7px 10px;font-size:9.5px;color:#9fb0cf;display:flex;align-items:center;gap:6px;
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .mapui.search .icobtn{width:32px;border-radius:11px;background:linear-gradient(135deg,var(--teal),#7fd8ff);
+    display:grid;place-items:center;color:#05121c;font-size:12px;font-weight:800}
+  .mapui.legend{bottom:8px;right:10px;left:10px;display:flex;gap:8px;flex-wrap:wrap}
+  .lg{display:flex;align-items:center;gap:4px;font-size:8px;color:#9fb0cf;
+    background:rgba(8,13,24,.8);border:1px solid rgba(255,255,255,.09);border-radius:99px;padding:3px 7px}
+  .lg i{width:6px;height:6px;border-radius:2px;display:block}
+  .mapui.hintb{top:66px;left:50%;transform:translateX(-50%);font-size:9px;color:#0a1120;
+    background:rgba(51,224,198,.92);padding:5px 11px;border-radius:99px;font-weight:700;white-space:nowrap;
+    box-shadow:0 6px 18px rgba(51,224,198,.3)}
+
+  /* map classes */
+  .parcel{cursor:pointer}
+  .parcel rect{fill:rgba(255,255,255,.055);stroke:rgba(255,255,255,.14);stroke-width:.9;
+    transition:fill .2s,stroke .2s}
+  .parcel text{fill:#7f8cab;font-size:9px;font-weight:700;pointer-events:none;
+    font-family:inherit;user-select:none}
+  .parcel text.sub{font-size:6.5px;fill:#5c6884;font-weight:500}
+  .parcel.done rect{fill:rgba(51,224,198,.14);stroke:rgba(51,224,198,.42)}
+  .parcel.done text{fill:#a8f2e6}
+  .parcel.audit rect{fill:rgba(255,196,107,.13);stroke:rgba(255,196,107,.42)}
+  .parcel.audit text{fill:#ffd79b}
+  .parcel.sel rect{fill:rgba(122,140,255,.3);stroke:#aebcff;stroke-width:1.6;
+    filter:drop-shadow(0 0 8px rgba(122,140,255,.75))}
+  .parcel.sel text{fill:#fff}
+  .road{fill:#0a1020}
+  .roadline{stroke:rgba(255,255,255,.14);stroke-width:1.4;stroke-dasharray:6 7}
+  .pinme{fill:#7a8cff}
+  .pinring{fill:none;stroke:#7a8cff;stroke-width:1;opacity:.6}
+
+  /* sheets inside phone */
+  .sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;display:flex;flex-direction:column;
+    background:linear-gradient(180deg,rgba(13,19,35,.97),rgba(7,11,20,.99));
+    border:1px solid rgba(255,255,255,.1);border-bottom:none;border-radius:22px 22px 0 0;
+    transform:translateY(112%);transition:transform .45s cubic-bezier(.2,.8,.2,1);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);max-height:84%}
+  .sheet.show{transform:none}
+  .sheet.list{max-height:62%}
+  .sheet .grab{width:38px;height:3.5px;border-radius:99px;background:rgba(255,255,255,.2);margin:7px auto 5px;flex:none}
+  .sheet .head{padding:0 12px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none}
+  .sheet .head .t{display:flex;align-items:center;gap:7px}
+  .sheet .head b{font-size:11.5px;font-weight:700}
+  .sheet .head span{font-size:9px;color:var(--muted)}
+  .sheet .body{overflow-y:auto;padding:0 12px 14px;-webkit-overflow-scrolling:touch}
+  .sheet .body::-webkit-scrollbar{display:none}
+  .xbtn{width:24px;height:24px;border-radius:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
+    display:grid;place-items:center;color:#c6d0ea;font-size:12px;cursor:pointer;flex:none}
+  .urow{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:13px;
+    background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);margin-bottom:7px;cursor:pointer;
+    transition:transform .15s,background .2s}
+  .urow:active{transform:scale(.985);background:rgba(255,255,255,.08)}
+  .urow .av{width:30px;height:30px;flex:none;border-radius:10px;display:grid;place-items:center;
+    font-size:11px;font-weight:800;color:#06121f}
+  .urow .meta{flex:1;min-width:0}
+  .urow .meta b{display:block;font-size:10.5px;font-weight:700;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .urow .meta span{display:block;font-size:8.5px;color:var(--muted);line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .urow .go{color:#5c6884;font-size:13px;flex:none}
+  .tag{font-size:7.5px;font-weight:700;padding:2.5px 6px;border-radius:99px;white-space:nowrap;flex:none}
+  .tag.ok{color:#7ff0dd;background:rgba(51,224,198,.13);border:1px solid rgba(51,224,198,.3)}
+  .tag.wn{color:#ffd79b;background:rgba(255,196,107,.13);border:1px solid rgba(255,196,107,.3)}
+  .empty{font-size:10px;color:var(--muted);text-align:center;line-height:1.9;padding:14px 6px}
+  .btn{width:100%;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.06);
+    color:var(--txt);font-family:inherit;font-size:10.5px;font-weight:700;padding:9px;border-radius:12px;cursor:pointer}
+  .btn.primary{background:linear-gradient(120deg,var(--teal),#8fe0ff);color:#05121c;border-color:transparent}
+
+  /* unit detail */
+  .shop{width:100%;height:96px;border-radius:13px;display:block;border:1px solid rgba(255,255,255,.1)}
+  .dhead{display:flex;align-items:center;gap:8px;margin:9px 0 8px}
+  .dhead .n{font-size:13px;font-weight:800;line-height:1.5}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .f{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.075);border-radius:11px;padding:7px 9px}
+  .f i{display:block;font-style:normal;font-size:7.5px;color:var(--muted);line-height:1.6}
+  .f b{display:block;font-size:10px;font-weight:700;line-height:1.7}
+  .f.wide{grid-column:1/-1}
+  .dnote{margin-top:8px;font-size:8.5px;color:#5c6884;line-height:1.9}
+
+  /* ---------- charts ---------- */
+  .bars{display:flex;align-items:flex-end;gap:8px;height:112px;margin-top:4px}
+  .bar{flex:1;display:flex;flex-direction:column;height:100%;gap:5px}
+  .bar .track{flex:1;display:flex;align-items:flex-end}
+  .bar .track i{display:block;width:100%;border-radius:7px 7px 3px 3px;
+    background:linear-gradient(180deg,var(--teal),rgba(122,140,255,.5))}
+  .bar span{font-size:8.5px;color:var(--muted);text-align:center}
+  .donut{position:relative;width:112px;height:112px;flex:none;margin:0 auto}
+  .donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .donut .cl{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+  .donut .cl b{display:block;font-size:17px;font-weight:800;line-height:1.2}
+  .donut .cl span{font-size:8px;color:var(--muted)}
+
+  /* ---------- nav ---------- */
+  .nav{position:fixed;bottom:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:center;
+    gap:12px;padding:12px 18px calc(14px + env(safe-area-inset-bottom))}
+  .nav::before{content:'';position:absolute;inset:0;z-index:-1;
+    background:linear-gradient(0deg,rgba(5,8,16,.94),rgba(5,8,16,.4));
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    border-top:1px solid rgba(255,255,255,.06)}
+  .navbtn{border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:var(--txt);
+    font-family:inherit;font-size:11.5px;font-weight:700;padding:9px 16px;border-radius:99px;cursor:pointer;
+    transition:opacity .2s,transform .15s}
+  .navbtn:active{transform:scale(.96)}
+  .navbtn.primary{background:linear-gradient(120deg,var(--teal),#87d7ff);color:#05121c;border-color:transparent;
+    box-shadow:0 8px 22px rgba(51,224,198,.25)}
+  .navbtn[disabled]{opacity:.32}
+  .dots{display:flex;gap:5px;align-items:center}
+  .dots i{width:6px;height:6px;border-radius:99px;background:rgba(255,255,255,.16);transition:all .3s}
+  .dots i.on{width:18px;background:linear-gradient(90deg,var(--teal),var(--indigo))}
+
+  .split{display:flex;gap:12px;align-items:center}
+  .coords{font-size:10px;color:#7f8cab;letter-spacing:.02em;direction:ltr;text-align:left}
+  .final{font-size:clamp(15px,4.6vw,20px);font-weight:800;line-height:1.7;text-align:center;
+    padding:16px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.1);
+    background:linear-gradient(150deg,rgba(51,224,198,.1),rgba(122,140,255,.1))}
+  @media (max-height:660px){
+    .cover-art{height:112px}
+    .phone{height:min(56dvh,470px)}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress"><i id="bar"></i></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo"></span>
+    <div>
+      <b>ممیزی اصناف</b>
+      <small>برداشت میدانی · نسخه نمایشی</small>
+    </div>
+  </div>
+  <div class="counter" id="counter">۱ / ۹</div>
+</header>
+
+<main class="deck" id="deck">
+
+  <!-- 1 -->
+  <section class="slide active">
+    <div class="inner">
+      <span class="badge"><span class="dot"></span> پرزنت قابلیت‌ها · اسلاید تعاملی</span>
+      <h1>برداشت میدانی و ممیزی<br><span class="grad">اصناف سطح شهر</span></h1>
+      <p>از نقشه تا مغازه؛ داده مکانی واحد به واحد — با موبایل، بدون کاغذ، بدون کیلومتر پیاده‌روی بی‌هدف.</p>
+      <div class="cover-art">
+        <svg viewBox="0 0 400 160" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="cg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#33e0c6" stop-opacity=".7"/>
+              <stop offset="1" stop-color="#7a8cff" stop-opacity=".15"/>
+            </linearGradient>
+          </defs>
+          <g stroke="rgba(255,255,255,.07)">
+            <path d="M0 40H400M0 80H400M0 120H400M80 0V160M160 0V160M240 0V160M320 0V160"/>
+          </g>
+          <path d="M0 120 L80 120 L80 40 L160 40 L160 120 L240 120 L240 80 L320 80 L320 120 L400 120"
+                fill="none" stroke="url(#cg)" stroke-width="3.5" stroke-linecap="round"/>
+          <g>
+            <rect x="86" y="46" width="68" height="28" rx="4" fill="rgba(51,224,198,.18)" stroke="rgba(51,224,198,.45)"/>
+            <rect x="166" y="46" width="68" height="28" rx="4" fill="rgba(122,140,255,.14)" stroke="rgba(122,140,255,.4)"/>
+            <rect x="246" y="86" width="68" height="28" rx="4" fill="rgba(255,196,107,.14)" stroke="rgba(255,196,107,.4)"/>
+          </g>
+          <circle cx="120" cy="60" r="4.5" fill="#33e0c6"/>
+          <circle cx="200" cy="60" r="4.5" fill="#7a8cff"/>
+          <circle cx="280" cy="100" r="4.5" fill="#ffc46b"/>
+          <g opacity=".55" fill="#7a8cff">
+            <circle cx="200" cy="60" r="14" fill="none" stroke="#7a8cff" stroke-width="1"/>
+            <circle cx="200" cy="60" r="24" fill="none" stroke="#7a8cff" stroke-width=".7" opacity=".5"/>
+          </g>
+        </svg>
+      </div>
+      <div class="chips">
+        <span class="chip hot">نقشه GIS</span>
+        <span class="chip">برداشت آفلاین</span>
+        <span class="chip">داشبورد لحظه‌ای</span>
+        <span class="chip">موبایل‌محور</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <div class="inner top">
+      <div>
+        <div class="kicker">۰۱ — مسئله</div>
+        <h2>برداشت سنتی، تصمیم کور</h2>
+      </div>
+      <p>وقتی داده روی کاغذ می‌ماند، شهر دیده نمی‌شود؛ نه اولویتی برای ممیزی هست، نه تصویری از وضعیت واقعی.</p>
+      <div class="grid2">
+        <div class="card ico"><span class="em">🗂</span><div><h3>اکسل‌های پراکنده</h3><p>چند نسخه، چند نفر، بدون مرجع واحد و بدون ردیابی تغییرات.</p></div></div>
+        <div class="card ico"><span class="em">📍</span><div><h3>بدون موقعیت مکانی</h3><p>واحد ثبت شده ولی معلوم نیست روی کدام پارسل است.</p></div></div>
+        <div class="card ico"><span class="em">🔀</span><div><h3>ممیزی بدون اولویت</h3><p>تیم به ترتیب خیابان می‌رود، نه به ترتیب ریسک و تخلف.</p></div></div>
+        <div class="card ico"><span class="em">⏳</span><div><h3>گزارش دیرهنگام</h3><p>گزارش هفته بعد آماده می‌شود؛ تصمیم ماه بعد گرفته می‌شود.</p></div></div>
+      </div>
+      <div class="grid3">
+        <div class="stat"><b>۴۰٪</b><span>اطلاعات تکراری در فایل‌های موازی</span></div>
+        <div class="stat"><b>۳×</b><span>زمان رفت‌وبرگشت بین دفتر و میدان</span></div>
+        <div class="stat"><b>۰</b><span>لایه مکانی قابل تحلیل برای مدیر</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <div class="inner top">
+      <div>
+        <div class="kicker">۰۲ — هدف</div>
+        <h2>هر مغازه، یک نقطه روی نقشه</h2>
+      </div>
+      <p>برداشت میدانی روی نقشه انجام می‌شود؛ بازرس همان‌جا که ایستاده می‌بیند، انتخاب می‌کند، ثبت می‌کند و مستند می‌سازد.</p>
+      <div class="card ico"><span class="em">🗺</span><div><h3>انتخاب پارسل روی نقشه</h3><p>بازرس پارسل را از روی نقشه GIS یا موقعیت GPS انتخاب می‌کند و واحدهای تجاری همان پارسل را می‌بیند.</p></div></div>
+      <div class="card ico"><span class="em">🏪</span><div><h3>فهرست واحدهای صنفی پارسل</h3><p>هر واحد با نام، نام خانوادگی، نوع شغل، صنف و مساحت؛ قابل انتخاب برای ممیزی یا ثبت واحد جدید.</p></div></div>
+      <div class="card ico"><span class="em">📊</span><div><h3>پایگاه داده مکانی اصناف</h3><p>خروجی نهایی: نقشه‌ای که هم برای ممیزی، هم برای مجوزدهی و هم برای برنامه‌ریزی شهری قابل استفاده است.</p></div></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <div class="inner top">
+      <div>
+        <div class="kicker">۰۳ — گردش کار</div>
+        <h2>چهار قدم، در کمتر از یک دقیقه</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="num">۱</span><div class="txt"><b>انتخاب پارسل روی نقشه</b><span>با زدن روی پارسل، محدوده انتخاب‌شده هایلایت می‌شود و مشخصات آن نمایش داده می‌شود.</span></div></div>
+        <div class="step"><span class="num">۲</span><div class="txt"><b>نمایش واحدهای تجاری پارسل</b><span>فهرست واحدهای ثبت‌شده با وضعیت ممیزی: برداشت‌شده، نیازمند ممیزی یا ثبت‌نشده.</span></div></div>
+        <div class="step"><span class="num">۳</span><div class="txt"><b>انتخاب واحد و ثبت اطلاعات</b><span>مشخصات هویتی و شغلی، مساحت، مشخصات تابلو و عکس مغازه؛ همه در همان فرم.</span></div></div>
+        <div class="step"><span class="num">۴</span><div class="txt"><b>گزارش لحظه‌ای روی داشبورد</b><span>هر ثبت، همان لحظه در نقشه و شاخص‌های مدیریتی ظاهر می‌شود.</span></div></div>
+      </div>
+      <div class="chips">
+        <span class="chip">آفلاین</span><span class="chip">همگام‌سازی خودکار</span><span class="chip">مستندسازی تصویری</span><span class="chip">قابل ردیابی</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 : DEMO -->
+  <section class="slide">
+    <div class="inner">
+      <div>
+        <div class="kicker">۰۴ — دموی تعاملی</div>
+        <h2>روی پارسل بزن، بعد روی واحد صنفی</h2>
+      </div>
+      <div class="phonewrap">
+        <div class="hint">۱) پارسل را انتخاب کن <b>←</b> ۲) واحد را انتخاب کن</div>
+        <div class="phone">
+          <div class="screen">
+            <div class="notch"></div>
+            <div class="mapwrap">
+              <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <linearGradient id="mbase" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#0a1224"/>
+                    <stop offset="1" stop-color="#070b14"/>
+                  </linearGradient>
+                </defs>
+                <rect width="400" height="400" fill="url(#mbase)"/>
+                <g class="roads">
+                  <rect x="0" y="120" width="400" height="16"/>
+                  <rect x="0" y="254" width="400" height="18"/>
+                  <rect x="80" y="0" width="16" height="400"/>
+                  <rect x="296" y="0" width="20" height="400"/>
+                </g>
+                <g stroke="rgba(255,255,255,.09)" stroke-width="1" stroke-dasharray="5 6" fill="none">
+                  <path d="M0 128H400M0 263H400M88 0V400M306 0V400"/>
+                </g>
+                <g id="parcels"></g>
+                <g transform="translate(140,300)">
+                  <circle class="pinring" r="16"/>
+                  <circle class="pinring" r="7" opacity=".9"/>
+                  <circle class="pinme" r="3.4"/>
+                </g>
+              </svg>
+              <div class="mapui search">
+                <div class="sbar">🔍 جست‌وجوی پارسل یا نام واحد…</div>
+                <div class="icobtn">＋</div>
+              </div>
+              <div class="mapui hintb" id="mapHint">برای شروع، یک پارسل را انتخاب کنید</div>
+              <div class="mapui legend">
+                <span class="lg"><i style="background:#33e0c6"></i> برداشت‌شده</span>
+                <span class="lg"><i style="background:#ffc46b"></i> نیازمند ممیزی</span>
+                <span class="lg"><i style="background:#7f8cab"></i> بدون واحد</span>
+              </div>
+            </div>
+
+            <!-- list sheet -->
+            <div class="sheet list" id="sheetList">
+              <div class="grab"></div>
+              <div class="head">
+                <div class="t"><b id="listTitle">پارسل</b><span id="listSub"></span></div>
+                <div class="xbtn" id="closeList">✕</div>
+              </div>
+              <div class="body" id="listBody"></div>
+            </div>
+
+            <!-- detail sheet -->
+            <div class="sheet detail" id="sheetDetail">
+              <div class="grab"></div>
+              <div class="head">
+                <div class="t"><div class="xbtn" id="backDetail">‹</div><b>اطلاعات واحد صنفی</b></div>
+                <div class="xbtn" id="closeDetail">✕</div>
+              </div>
+              <div class="body" id="detailBody"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <div class="inner top">
+      <div>
+        <div class="kicker">۰۵ — داده هر واحد</div>
+        <h2>چه چیزی از هر واحد ثبت می‌شود؟</h2>
+      </div>
+      <p>فرم برداشت طوری طراحی شده که در چند ثانیه پر شود، ولی برای ممیزی و تصمیم‌گیری کافی باشد.</p>
+      <div class="card">
+        <div class="kicker" style="color:var(--indigo)">اطلاعات هویتی</div>
+        <div class="chips" style="margin-top:9px"><span class="chip">نام</span><span class="chip">نام خانوادگی</span></div>
+      </div>
+      <div class="card">
+        <div class="kicker" style="color:var(--indigo)">اطلاعات شغلی</div>
+        <div class="chips" style="margin-top:9px"><span class="chip">نوع شغل</span><span class="chip">صنف</span></div>
+      </div>
+      <div class="card">
+        <div class="kicker" style="color:var(--indigo)">مشخصات ملک و تابلو</div>
+        <div class="chips" style="margin-top:9px">
+          <span class="chip">مساحت (متر مربع)</span>
+          <span class="chip">اندازه تابلو</span>
+          <span class="chip">نوع تابلو</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="kicker" style="color:var(--indigo)">مستند تصویری</div>
+        <div class="chips" style="margin-top:9px">
+          <span class="chip hot">📷 عکس مغازه</span>
+          <span class="chip">عکس تابلو (پیشنهادی)</span>
+          <span class="chip soft">مختصات GPS (خودکار)</span>
+          <span class="chip soft">کد رهگیری (خودکار)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide">
+    <div class="inner top">
+      <div>
+        <div class="kicker">۰۶ — داشبورد</div>
+        <h2>شهر روی نمودار، در لحظه</h2>
+      </div>
+      <div class="grid2">
+        <div class="stat"><b>۴٬۲۸۰</b><span>واحد صنفی ثبت‌شده</span></div>
+        <div class="stat"><b>۱٬۹۶۰</b><span>پارسل برداشت‌شده</span></div>
+        <div class="stat"><b>۷۸٪</b><span>پوشش برداشت میدانی</span></div>
+        <div class="stat"><b>۳۱۲</b><span>ممیزی امروز</span></div>
+      </div>
+
+      <div class="card">
+        <div class="split" style="align-items:flex-start">
+          <div class="donut" style="width:104px;height:104px">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="12"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#33e0c6" stroke-width="12"
+                      stroke-linecap="round" stroke-dasharray="213.6 314.2"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#ffc46b" stroke-width="12"
+                      stroke-linecap="round" stroke-dasharray="75.4 314.2" stroke-dashoffset="-213.6"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#7a8cff" stroke-width="12"
+                      stroke-linecap="round" stroke-dasharray="25.1 314.2" stroke-dashoffset="-289"/>
+            </svg>
+            <div class="cl"><b>۶۸٪</b><span>وضعیت فعال</span></div>
+          </div>
+          <div style="flex:1">
+            <h3>وضعیت واحدهای صنفی</h3>
+            <div class="chips" style="margin-top:9px">
+              <span class="chip"><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#33e0c6;margin-left:5px"></i>فعال ۶۸٪</span>
+              <span class="chip"><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#ffc46b;margin-left:5px"></i>نیازمند ممیزی ۲۴٪</span>
+              <span class="chip"><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:#7a8cff;margin-left:5px"></i>غیرفعال ۸٪</span>
+            </div>
+            <p style="margin-top:9px">این نسبت‌ها به‌صورت زنده از برداشت میدانی به‌روز می‌شوند؛ اولویت ممیزی فردا از همین نمودار بیرون می‌آید.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>پیشرفت برداشت به تفکیک ناحیه</h3>
+        <div class="bars">
+          <div class="bar"><div class="track"><i style="height:88%"></i></div><span>ن۱</span></div>
+          <div class="bar"><div class="track"><i style="height:72%"></i></div><span>ن۲</span></div>
+          <div class="bar"><div class="track"><i style="height:94%"></i></div><span>ن۳</span></div>
+          <div class="bar"><div class="track"><i style="height:58%"></i></div><span>ن۴</span></div>
+          <div class="bar"><div class="track"><i style="height:41%"></i></div><span>ن۵</span></div>
+          <div class="bar"><div class="track"><i style="height:66%"></i></div><span>ن۶</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide">
+    <div class="inner top">
+      <div>
+        <div class="kicker">۰۷ — فنی</div>
+        <h2>روی موبایل، حتی بدون اینترنت</h2>
+      </div>
+      <div class="grid2">
+        <div class="card ico"><span class="em">🛰</span><div><h3>نقشه آفلاین</h3><p>کاشی‌های نقشه روی گوشی ذخیره می‌شوند؛ میدان بدون آنتن هم نقشه دارد.</p></div></div>
+        <div class="card ico"><span class="em">☁️</span><div><h3>صف ارسال</h3><p>ثبت‌ها آفلاین ذخیره و به‌محض اتصال، خودکار همگام می‌شوند.</p></div></div>
+        <div class="card ico"><span class="em">🧭</span><div><h3>لایه GIS</h3><p>مختصات WGS84، مرز پارسل‌ها و لایه اصناف روی هم.</p></div></div>
+        <div class="card ico"><span class="em">🔐</span><div><h3>نقش کاربری</h3><p>بازرس، سرپرست و مدیر؛ هر کس فقط همان که باید ببیند.</p></div></div>
+      </div>
+      <div class="chips">
+        <span class="chip">PWA موبایل</span><span class="chip">Tile Server</span>
+        <span class="chip">PostgreSQL / PostGIS</span><span class="chip">REST API</span>
+        <span class="chip">خروجی GeoJSON</span>
+      </div>
+      <p>هر ثبت شامل زمان، کاربر، مختصات و تصویر است؛ پس گزارش قابل استناد و قابل پیگیری می‌شود.</p>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide">
+    <div class="inner top">
+      <div>
+        <div class="kicker">۰۸ — نقشه راه</div>
+        <h2>از پایلوت تا تصمیم‌گیری شهری</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="num">۱</span><div class="txt"><b>آموزش و پایلوت — ۲ هفته</b><span>یک ناحیه، یک تیم، سنجش سرعت و دقت فرم برداشت.</span></div></div>
+        <div class="step"><span class="num">۲</span><div class="txt"><b>برداشت ناحیه‌ای — ۶ هفته</b><span>پوشش کامل نواحی شهر و ثبت همه واحدهای صنفی روی نقشه.</span></div></div>
+        <div class="step"><span class="num">۳</span><div class="txt"><b>ممیزی هدفمند — ۴ هفته</b><span>اولویت‌بندی بر اساس داده؛ رفتن سراغ واحدهای نیازمند ممیزی.</span></div></div>
+        <div class="step"><span class="num">۴</span><div class="txt"><b>داشبورد و تصمیم — مستمر</b><span>گزارش لحظه‌ای برای مدیران و اتصال به سامانه‌های دیگر.</span></div></div>
+      </div>
+      <div class="final">هر مغازه، یک نقطه روی نقشه؛<br><span class="grad">هر نقطه، یک تصمیم.</span></div>
+      <p style="text-align:center">برای ناوبری: کشیدن انگشت روی صفحه یا دکمه‌های پایین.</p>
+    </div>
+  </section>
+
+</main>
+
+<nav class="nav">
+  <button class="navbtn" id="prev">قبلی</button>
+  <div class="dots" id="dots"></div>
+  <button class="navbtn primary" id="next">بعدی</button>
+</nav>
+
+<script>
+(function(){
+  'use strict';
+  const FA = '۰۱۲۳۴۵۶۷۸۹';
+  const toFa = n => String(n).replace(/\d/g, d => FA[d]);
+
+  /* ---------------- navigation ---------------- */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dotsBox = document.getElementById('dots');
+  const bar = document.getElementById('bar');
+  const counter = document.getElementById('counter');
+  const prevBtn = document.getElementById('prev');
+  const nextBtn = document.getElementById('next');
+  let idx = 0;
+
+  slides.forEach(() => dotsBox.appendChild(document.createElement('i')));
+  const dots = Array.from(dotsBox.children);
+
+  function render(){
+    slides.forEach((s,i) => s.classList.toggle('active', i === idx));
+    dots.forEach((d,i) => d.classList.toggle('on', i === idx));
+    bar.style.width = ((idx + 1) / slides.length * 100) + '%';
+    counter.textContent = toFa(idx + 1) + ' / ' + toFa(slides.length);
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === slides.length - 1;
+    slides[idx].scrollTop = 0;
+  }
+  function go(i){
+    idx = Math.max(0, Math.min(slides.length - 1, i));
+    render();
+  }
+  prevBtn.addEventListener('click', () => go(idx - 1));
+  nextBtn.addEventListener('click', () => go(idx + 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'PageDown') { go(idx + 1); }
+    if (e.key === 'ArrowRight' || e.key === 'PageUp') { go(idx - 1); }
+    if (e.key === ' ') { e.preventDefault(); go(idx + 1); }
+  });
+
+  let tx = 0, ty = 0, tt = 0, noSwipe = false;
+  document.addEventListener('touchstart', e => {
+    const t = e.changedTouches[0];
+    tx = t.clientX; ty = t.clientY; tt = Date.now();
+    noSwipe = !!(e.target.closest && e.target.closest('.sheet'));
+  }, {passive:true});
+  document.addEventListener('touchend', e => {
+    if (noSwipe) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - tx, dy = t.clientY - ty;
+    if (Date.now() - tt > 700) return;
+    if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    // RTL: swipe to the left (dx < 0) => next
+    if (dx < 0) go(idx + 1); else go(idx - 1);
+  }, {passive:true});
+
+  /* ---------------- map demo data ---------------- */
+  const parcels = [
+    {id:'p1',  x:8,   y:8,   w:72,  h:52,  label:'۲۴',  st:'idle'},
+    {id:'p2',  x:8,   y:64,  w:72,  h:54,  label:'۲۵',  st:'idle'},
+    {id:'p3',  x:96,  y:8,   w:90,  h:52,  label:'۳۱',  st:'done'},
+    {id:'p4',  x:190, y:8,   w:52,  h:52,  label:'۳۲',  st:'idle'},
+    {id:'p5',  x:246, y:8,   w:50,  h:52,  label:'۳۳',  st:'idle'},
+    {id:'p6',  x:96,  y:64,  w:60,  h:54,  label:'۳۴',  st:'audit'},
+    {id:'p7',  x:160, y:64,  w:136, h:54,  label:'۳۵',  st:'done'},
+    {id:'p8',  x:316, y:8,   w:76,  h:52,  label:'۴۱',  st:'idle'},
+    {id:'p9',  x:316, y:64,  w:76,  h:54,  label:'۴۲',  st:'audit'},
+    {id:'p10', x:8,   y:136, w:72,  h:56,  label:'۵۱',  st:'idle'},
+    {id:'p11', x:8,   y:196, w:72,  h:58,  label:'۵۲',  st:'idle'},
+    {id:'p12', x:96,  y:136, w:84,  h:58,  label:'۶۱',  st:'done'},
+    {id:'p13', x:184, y:136, w:112, h:58,  label:'۶۲',  st:'audit'},
+    {id:'p14', x:96,  y:198, w:200, h:56,  label:'۶۳',  st:'done'},
+    {id:'p15', x:316, y:136, w:76,  h:58,  label:'۷۱',  st:'idle'},
+    {id:'p16', x:316, y:198, w:76,  h:56,  label:'۷۲',  st:'idle'},
+    {id:'p17', x:8,   y:272, w:72,  h:118, label:'۸۱',  st:'idle'},
+    {id:'p18', x:96,  y:272, w:90,  h:116, label:'۹۱',  st:'audit'},
+    {id:'p19', x:190, y:272, w:106, h:116, label:'۹۲',  st:'done'},
+    {id:'p20', x:316, y:272, w:76,  h:116, label:'۱۰۱', st:'idle'}
+  ];
+
+  const units = {
+    p3: [
+      {name:'مریم', family:'رضایی', job:'پوشاک زنانه', guild:'پوشاک', area:'۳۸', board:'۲٫۴ × ۰٫۸', boardType:'حروف برجسته چلنیوم', state:'فعال', code:'۱۴۹۷', hue:265},
+      {name:'سعید', family:'کاظمی', job:'موبایل و لوازم جانبی', guild:'تجهیزات همراه', area:'۲۲', board:'۱٫۸ × ۰٫۶', boardType:'تابلو ال‌ای‌دی', state:'نیازمند ممیزی', code:'۲۲۱۰', hue:210}
+    ],
+    p6: [
+      {name:'زهرا', family:'موسوی', job:'نان فانتزی و قنادی', guild:'قنادی', area:'۴۵', board:'۳٫۰ × ۱٫۰', boardType:'تابلو پارچه‌ای', state:'فعال', code:'۳۰۵۱', hue:38},
+      {name:'حسین', family:'نوری', job:'سبزی و میوه‌فروشی', guild:'میوه و تره‌بار', area:'۵۲', board:'۳٫۲ × ۰٫۹', boardType:'حروف برجسته', state:'نیازمند ممیزی', code:'۳۱۹۲', hue:145}
+    ],
+    p7: [
+      {name:'فاطمه', family:'احمدی', job:'آرایشگاه زنانه', guild:'آرایش و زیبایی', area:'۳۰', board:'۱٫۶ × ۰٫۵', boardType:'باکس نور', state:'فعال', code:'۴۱۰۷', hue:320},
+      {name:'علی', family:'صادقی', job:'لوازم خانگی', guild:'لوازم خانگی', area:'۶۰', board:'۲٫۸ × ۰٫۸', boardType:'حروف برجسته', state:'فعال', code:'۴۲۸۸', hue:230},
+      {name:'محمد', family:'کریمی', job:'قهوه و کافه', guild:'کافه و نوشیدنی', area:'۲۶', board:'۱٫۵ × ۰٫۵', boardType:'تابلو مخملی', state:'فعال', code:'۴۳۷۵', hue:20}
+    ],
+    p9: [
+      {name:'نرگس', family:'هاشمی', job:'عینک و بینایی‌سنجی', guild:'عینک', area:'۱۸', board:'۱٫۲ × ۰٫۴', boardType:'تابلو نئون', state:'نیازمند ممیزی', code:'۵۰۱۴', hue:190}
+    ],
+    p12: [
+      {name:'رضا', family:'جوادی', job:'قطعات یدکی خودرو', guild:'یدکی خودرو', area:'۴۸', board:'۳٫۰ × ۰٫۸', boardType:'تابلو فلزی', state:'فعال', code:'۶۰۲۲', hue:12},
+      {name:'لیلا', family:'شریفی', job:'کفش و کیف', guild:'کفش و چرم', area:'۳۴', board:'۲٫۲ × ۰٫۷', boardType:'حروف برجسته چلنیوم', state:'فعال', code:'۶۱۴۹', hue:280}
+    ],
+    p13: [
+      {name:'امیر', family:'توکلی', job:'سوپرمارکت', guild:'خواربار', area:'۸۵', board:'۴٫۰ × ۱٫۰', boardType:'تابلو کامپوزیت', state:'نیازمند ممیزی', code:'۷۰۳۱', hue:160}
+    ],
+    p14: [
+      {name:'شیرین', family:'بهرامی', job:'کتاب‌فروشی و لوازم تحریر', guild:'فرهنگی', area:'۴۰', board:'۲٫۶ × ۰٫۷', boardType:'باکس نور', state:'فعال', code:'۷۱۱۵', hue:250},
+      {name:'جواد', family:'امینی', job:'تعمیرگاه موبایل', guild:'خدمات فنی', area:'۲۰', board:'۱٫۴ × ۰٫۵', boardType:'تابلو پارچه‌ای', state:'فعال', code:'۷۲۴۸', hue:220},
+      {name:'سارا', family:'مرادی', job:'خوراکی و تنقلات', guild:'خواربار', area:'۲۸', board:'۲٫۰ × ۰٫۶', boardType:'تابلو چلنیوم', state:'فعال', code:'۷۳۹۰', hue:48}
+    ],
+    p18: [
+      {name:'حمید', family:'فرهادی', job:'لوازم برقی و روشنایی', guild:'لوازم برقی', area:'۵۵', board:'۳٫۴ × ۰٫۹', boardType:'حروف برجسته', state:'نیازمند ممیزی', code:'۸۰۲۷', hue:200},
+      {name:'مینا', family:'لطفی', job:'گل و گیاه آپارتمانی', guild:'گل و گیاه', area:'۳۲', board:'۲٫۰ × ۰٫۶', boardType:'تابلو پارچه‌ای', state:'نیازمند ممیزی', code:'۸۱۵۶', hue:130}
+    ],
+    p19: [
+      {name:'بهنام', family:'قاسمی', job:'املاک و مشاور امور ملکی', guild:'املاک', area:'۲۴', board:'۱٫۶ × ۰٫۵', boardType:'تابلو مخملی', state:'فعال', code:'۹۰۴۴', hue:245}
+    ]
+  };
+
+  /* ---------------- build map ---------------- */
+  const NS = 'http://www.w3.org/2000/svg';
+  const layer = document.getElementById('parcels');
+  const mapHint = document.getElementById('mapHint');
+
+  parcels.forEach(p => {
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'parcel ' + p.st);
+    g.dataset.id = p.id;
+
+    const r = document.createElementNS(NS, 'rect');
+    r.setAttribute('x', p.x); r.setAttribute('y', p.y);
+    r.setAttribute('width', p.w); r.setAttribute('height', p.h);
+    r.setAttribute('rx', 4);
+    g.appendChild(r);
+
+    const list = units[p.id] || [];
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', p.x + p.w / 2);
+    t.setAttribute('y', p.y + p.h / 2 + (list.length ? -1 : 4));
+    t.setAttribute('text-anchor', 'middle');
+    t.textContent = p.label;
+    g.appendChild(t);
+
+    if (list.length) {
+      const s = document.createElementNS(NS, 'text');
+      s.setAttribute('class', 'sub');
+      s.setAttribute('x', p.x + p.w / 2);
+      s.setAttribute('y', p.y + p.h / 2 + 11);
+      s.setAttribute('text-anchor', 'middle');
+      s.textContent = toFa(list.length) + ' واحد';
+      g.appendChild(s);
+    }
+
+    g.addEventListener('click', () => openParcel(p));
+    layer.appendChild(g);
+  });
+
+  /* ---------------- sheets ---------------- */
+  const sheetList = document.getElementById('sheetList');
+  const sheetDetail = document.getElementById('sheetDetail');
+  const listTitle = document.getElementById('listTitle');
+  const listSub = document.getElementById('listSub');
+  const listBody = document.getElementById('listBody');
+  const detailBody = document.getElementById('detailBody');
+
+  function closeAll(){
+    sheetList.classList.remove('show');
+    sheetDetail.classList.remove('show');
+    document.querySelectorAll('.parcel').forEach(el => el.classList.remove('sel'));
+    mapHint.style.display = '';
+  }
+
+  function openParcel(p){
+    document.querySelectorAll('.parcel').forEach(el =>
+      el.classList.toggle('sel', el.dataset.id === p.id));
+    mapHint.style.display = 'none';
+
+    const list = units[p.id] || [];
+    listTitle.textContent = 'پارسل ' + p.label;
+    listSub.textContent = list.length ? toFa(list.length) + ' واحد صنفی' : 'بدون واحد صنفی';
+    listBody.innerHTML = '';
+
+    if (!list.length) {
+      const box = document.createElement('div');
+      box.innerHTML = '<div class="empty">در این پارسل هنوز واحد صنفی ثبت نشده است.<br>برای شروع برداشت میدانی، دکمه زیر را بزنید.</div>' +
+                      '<button class="btn primary">＋ شروع برداشت در این پارسل</button>';
+      listBody.appendChild(box);
+    } else {
+      list.forEach(u => {
+        const row = document.createElement('div');
+        row.className = 'urow';
+        const ini = u.name.slice(0, 1);
+        row.innerHTML =
+          '<div class="av" style="background:linear-gradient(135deg,hsl(' + u.hue + ' 78% 68%),hsl(' + ((u.hue + 45) % 360) + ' 78% 58%))">' + ini + '</div>' +
+          '<div class="meta"><b>' + u.name + ' ' + u.family + '</b>' +
+          '<span>' + u.job + ' · ' + u.guild + ' · ' + u.area + ' م²</span></div>' +
+          '<span class="tag ' + (u.state === 'فعال' ? 'ok' : 'wn') + '">' + u.state + '</span>' +
+          '<span class="go">‹</span>';
+        row.addEventListener('click', () => openUnit(u, p));
+        listBody.appendChild(row);
+      });
+      const add = document.createElement('button');
+      add.className = 'btn';
+      add.textContent = '＋ ثبت واحد صنفی جدید در این پارسل';
+      listBody.appendChild(add);
+    }
+    sheetDetail.classList.remove('show');
+    sheetList.classList.add('show');
+  }
+
+  function shopSvg(hue, signText){
+    const c1 = 'hsl(' + hue + ' 68% 58%)';
+    const c2 = 'hsl(' + ((hue + 40) % 360) + ' 68% 46%)';
+    const gid = 'g' + hue + '_' + Math.floor(Math.random() * 1000);
+    let stripes = '';
+    for (let i = 0; i < 12; i++) {
+      stripes += '<rect x="' + (52 + i * 18) + '" y="86" width="18" height="16" fill="' +
+                 (i % 2 ? '#e9eefc' : c1) + '" opacity="' + (i % 2 ? .55 : .85) + '"/>';
+    }
+    return '<svg class="shop" viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice">' +
+      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>' +
+      '<rect width="320" height="150" fill="#0a1020"/>' +
+      '<rect x="0" y="0" width="320" height="60" fill="#101a2e"/>' +
+      '<g opacity=".45" fill="#18233c"><rect x="14" y="18" width="30" height="42" rx="3"/>' +
+      '<rect x="250" y="10" width="34" height="50" rx="3"/><rect x="292" y="26" width="22" height="34" rx="3"/></g>' +
+      '<rect x="40" y="38" width="240" height="104" rx="6" fill="#0c1424" stroke="rgba(255,255,255,.12)"/>' +
+      '<rect x="52" y="50" width="216" height="32" rx="4" fill="url(#' + gid + ')"/>' +
+      '<text x="160" y="71" text-anchor="middle" font-size="15" font-weight="700" fill="#06121f" ' +
+      'font-family="inherit">' + signText + '</text>' +
+      stripes +
+      '<rect x="60" y="106" width="86" height="36" rx="3" fill="rgba(122,180,255,.16)" stroke="rgba(255,255,255,.14)"/>' +
+      '<rect x="164" y="104" width="42" height="38" rx="3" fill="rgba(255,255,255,.09)" stroke="rgba(255,255,255,.14)"/>' +
+      '<circle cx="200" cy="124" r="1.8" fill="#9fb0cf"/>' +
+      '<rect x="228" y="108" width="38" height="24" rx="3" fill="rgba(51,224,198,.16)" stroke="rgba(51,224,198,.35)"/>' +
+      '<circle cx="247" cy="120" r="5" fill="none" stroke="#7ff0dd" stroke-width="1.4"/>' +
+      '</svg>';
+  }
+
+  function openUnit(u, p){
+    const ok = u.state === 'فعال';
+    detailBody.innerHTML =
+      shopSvg(u.hue, u.guild) +
+      '<div class="dhead">' +
+        '<div class="av" style="width:32px;height:32px;border-radius:11px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#06121f;background:linear-gradient(135deg,hsl(' + u.hue + ' 78% 68%),hsl(' + ((u.hue + 45) % 360) + ' 78% 58%))">' + u.name.slice(0, 1) + '</div>' +
+        '<div><div class="n">' + u.name + ' ' + u.family + '</div>' +
+        '<span class="tag ' + (ok ? 'ok' : 'wn') + '">' + u.state + '</span>' +
+        '<span class="tag" style="margin-right:5px;color:#a8b6d4;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)">پارسل ' + p.label + '</span></div>' +
+      '</div>' +
+      '<div class="fgrid">' +
+        '<div class="f"><i>نام</i><b>' + u.name + '</b></div>' +
+        '<div class="f"><i>نام خانوادگی</i><b>' + u.family + '</b></div>' +
+        '<div class="f"><i>نوع شغل</i><b>' + u.job + '</b></div>' +
+        '<div class="f"><i>صنف</i><b>' + u.guild + '</b></div>' +
+        '<div class="f"><i>مساحت مغازه</i><b>' + u.area + ' متر مربع</b></div>' +
+        '<div class="f"><i>اندازه تابلو</i><b>' + u.board + ' متر</b></div>' +
+        '<div class="f wide"><i>نوع تابلو</i><b>' + u.boardType + '</b></div>' +
+        '<div class="f"><i>کد رهگیری</i><b>' + u.code + '</b></div>' +
+        '<div class="f"><i>مختصات</i><b class="coords">35.7128, 51.3915</b></div>' +
+      '</div>' +
+      '<div class="dnote">📷 عکس مغازه در برداشت میدانی ثبت شده · بازرس ناحیه ۳ · ۱۴۰۳/۰۹/۱۲ — ساعت ۱۰:۲۴</div>' +
+      '<button class="btn primary" style="margin-top:9px">ویرایش اطلاعات این واحد</button>';
+
+    sheetList.classList.remove('show');
+    sheetDetail.classList.add('show');
+    detailBody.scrollTop = 0;
+  }
+
+  document.getElementById('closeList').addEventListener('click', closeAll);
+  document.getElementById('closeDetail').addEventListener('click', closeAll);
+  document.getElementById('backDetail').addEventListener('click', () => {
+    sheetDetail.classList.remove('show');
+    sheetList.classList.add('show');
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
