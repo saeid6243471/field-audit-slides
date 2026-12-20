@@ -39,6 +39,23 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 .vignette{position:fixed;inset:0;z-index:2;pointer-events:none;
   background:linear-gradient(180deg,rgba(10,26,58,.7) 0%,transparent 18%,transparent 78%,rgba(10,26,58,.85) 100%)}
 
+@media (max-width:660px){
+  .bar{flex-direction:column;align-items:stretch;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 8px}
+  .brand{gap:8px}
+  .brand .mark{width:26px;height:26px;border-radius:8px}
+  .brand b{font-size:12px;white-space:nowrap}
+  .brand small{display:none}
+  .chapters{align-self:center;gap:0;justify-content:center}
+  .chapters button{padding:4px 6px;font-size:9.5px}
+  .chapters .sep{width:6px}
+  .chapter{padding-bottom:104px}
+  .hero{padding-bottom:104px}
+  .chapter h1{font-size:clamp(34px,9.6vw,64px)}
+  .chapter h2{font-size:clamp(30px,8.4vw,52px)}
+  .chapter p{font-size:14px;line-height:1.95}
+  .chapter .cap{gap:16px}
+}
+
 /* top chapter bar */
 .bar{position:fixed;top:0;left:0;right:0;z-index:8;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
   padding:calc(14px + env(safe-area-inset-top)) 22px 12px}
@@ -324,6 +341,7 @@ html:has(body.locked){overflow:hidden}
   'use strict';
   const FA='۰۱۲۳۴۵۶۷۸۹';
   const toFa=n=>String(n).replace(/\d/g,d=>FA[d]);
+  const clamp=(v,a=0,b=1)=>v<a?a:(v>b?b:v);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isMobile=innerWidth<760;
   const qs=s=>document.querySelector(s);
@@ -377,7 +395,7 @@ html:has(body.locked){overflow:hidden}
   const rnd=(function(){ let s=2027; return ()=>{ s=(s*16807)%2147483647; return s/2147483647; }; })();
   const TOWERS=[];
   const towerMat=new THREE.MeshStandardMaterial({color:0x14305a,roughness:.55,metalness:.45,emissive:0x0c2148,emissiveIntensity:1});
-  const edgeMat=new THREE.LineBasicMaterial({color:0xa9b4c8,transparent:true,opacity:.32});
+  const edgeMat=new THREE.LineBasicMaterial({color:0xc7d2e4,transparent:true,opacity:.5});
   const geoBox=new THREE.BoxGeometry(1,1,1);
   const geoEdge=new THREE.EdgesGeometry(geoBox);
 
@@ -460,6 +478,32 @@ html:has(body.locked){overflow:hidden}
   addPhoto('assets/img/shop3.jpg', -86, -52, 2.6, 8, 5, 0.45);
   addPhoto('assets/img/shop4.jpg', -114, 6.4, 4.6, 7, 4.4, -0.28);
 
+  /* ================= street lamps (depth + scale) ================= */
+  (function lamps(){
+    const c=document.createElement('canvas'); c.width=c.height=64;
+    const g=c.getContext('2d');
+    const rg=g.createRadialGradient(32,32,0,32,32,32);
+    rg.addColorStop(0,'rgba(226,240,255,.95)');
+    rg.addColorStop(.28,'rgba(180,215,255,.5)');
+    rg.addColorStop(1,'rgba(150,200,255,0)');
+    g.fillStyle=rg; g.fillRect(0,0,64,64);
+    const tex=new THREE.CanvasTexture(c);
+    const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.85});
+    for(let i=0;i<34;i++){
+      const z=-(i*4.4)-8;
+      if(z<-8 && z>-112) continue;
+      const side=i%2?1:-1;
+      const s=new THREE.Sprite(mat.clone());
+      s.position.set(side*4.6,3.1,z);
+      s.scale.set(3.2,3.2,1);
+      scene.add(s);
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3,5),
+        new THREE.MeshStandardMaterial({color:0x9fb0c8,roughness:.5,metalness:.6}));
+      pole.position.set(side*4.6,1.5,z);
+      scene.add(pole);
+    }
+  })();
+
   /* ================= dust ================= */
   const DUST=isMobile?260:620;
   const dpos=new Float32Array(DUST*3);
@@ -498,7 +542,7 @@ html:has(body.locked){overflow:hidden}
 
   const state={p:0};
   const outro={v:0};
-  const OUTRO_POS=new THREE.Vector3(0,78,-44), OUTRO_LOOK=new THREE.Vector3(0,0,-62);
+  const OUTRO_POS=new THREE.Vector3(0,64,-40), OUTRO_LOOK=new THREE.Vector3(0,0,-62);
   const lookAt=new THREE.Vector3();
   const mouse={x:0,y:0,tx:0,ty:0};
 
@@ -669,24 +713,24 @@ html:has(body.locked){overflow:hidden}
   const fabShop=qs('#fabShop'), fabMap=qs('#fabMap');
 
   /* --- colored clickable shop building --- */
-  const SHOP_POS=new THREE.Vector3(6.2,0,-34);
+  const SHOP_POS=new THREE.Vector3(11.5,0,-44);
   const shopTower=new THREE.Mesh(
-    new THREE.BoxGeometry(3.6,9,3.6),
-    new THREE.MeshStandardMaterial({color:0x6b4a1e,roughness:.4,metalness:.35,emissive:0xffb347,emissiveIntensity:.55})
+    new THREE.BoxGeometry(3.2,7.4,3.2),
+    new THREE.MeshStandardMaterial({color:0x4c3a22,roughness:.45,metalness:.35,emissive:0xd9a15e,emissiveIntensity:.38})
   );
-  shopTower.position.set(SHOP_POS.x,4.5,SHOP_POS.z);
+  shopTower.position.set(SHOP_POS.x,3.7,SHOP_POS.z);
   shopTower.userData.pick='shop';
   scene.add(shopTower);
   pickables.push(shopTower);
   const shopEdge=new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(3.6,9,3.6)),
-    new THREE.LineBasicMaterial({color:0xffcf87,transparent:true,opacity:.9})
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(3.2,7.4,3.2)),
+    new THREE.LineBasicMaterial({color:0xffd3a1,transparent:true,opacity:.85})
   );
   shopEdge.position.copy(shopTower.position);
   scene.add(shopEdge);
   /* glowing marker floating above the shop */
   const shopMark=new THREE.Mesh(new THREE.SphereGeometry(.16,10,10),new THREE.MeshBasicMaterial({color:0xffcf87}));
-  shopMark.position.set(SHOP_POS.x,10.4,SHOP_POS.z);
+  shopMark.position.set(SHOP_POS.x,8.7,SHOP_POS.z);
   shopMark.userData.pick='shop';
   scene.add(shopMark);
   pickables.push(shopMark);
@@ -697,28 +741,28 @@ html:has(body.locked){overflow:hidden}
     const S=2048, cv=document.createElement('canvas'); cv.width=cv.height=S;
     const g=cv.getContext('2d');
     let seed=31; const r=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
-    g.fillStyle='#0a1a3a'; g.fillRect(0,0,S,S);
-    g.strokeStyle='#1d4a7e'; g.lineWidth=86; g.lineCap='round';
+    g.fillStyle='#0d1d33'; g.fillRect(0,0,S,S);
+    g.strokeStyle='#24374f'; g.lineWidth=74; g.lineCap='round';
     g.beginPath(); g.moveTo(0,S*.66); g.bezierCurveTo(S*.28,S*.58,S*.46,S*.82,S,S*.62); g.stroke();
     const N=12, c=S/N;
     for(let i=-1;i<=N;i++) for(let j=-1;j<=N;j++){
       const x=i*c+r()*16, y=j*c+r()*16, w=c-22-r()*26, h=c-22-r()*26;
       const park=r()<.09;
-      g.fillStyle=park?'#12405a':(r()<.5?'#132d55':'#16336a');
+      g.fillStyle=park?'#14303a':(r()<.5?'#122642':'#152c4c');
       g.fillRect(x,y,w,h);
       if(!park){
         for(let b=0;b<7;b++){
-          g.fillStyle='rgba(150,175,215,'+(.06+r()*.09).toFixed(2)+')';
+          g.fillStyle='rgba(165,190,220,'+(.07+r()*.1).toFixed(2)+')';
           g.fillRect(x+6+r()*(w-30), y+6+r()*(h-30), 12+r()*18, 10+r()*18);
         }
       }
     }
-    g.strokeStyle='#244d86'; g.lineWidth=20;
+    g.strokeStyle='#2c425c'; g.lineWidth=26;
     for(let k=0;k<=N;k+=3){
       g.beginPath(); g.moveTo(k*c,0); g.lineTo(k*c+30,S); g.stroke();
       g.beginPath(); g.moveTo(0,k*c); g.lineTo(S,k*c+26); g.stroke();
     }
-    g.fillStyle='rgba(225,235,250,.72)'; g.font='700 46px Vazirmatn, Tahoma, sans-serif'; g.textAlign='center';
+    g.fillStyle='rgba(210,222,238,.62)'; g.font='700 54px Vazirmatn, Tahoma, sans-serif'; g.textAlign='center';
     g.fillText('خیابان امام خمینی', S*.5, S*.5-30);
     g.save(); g.translate(S*.14,S*.52); g.rotate(Math.PI/2); g.fillText('بلوار شهید بهشتی',0,0); g.restore();
     g.fillText('میدان آزادی', S*.78, S*.2);
@@ -772,21 +816,21 @@ html:has(body.locked){overflow:hidden}
   ];
   const MAP_CENTER={x:0,z:-60};
   const parcelMeshes=[];
-  const PCOL={done:0x1d4f7a,audit:0x3a4a63,idle:0x14284a,pasaj:0xf6b07c};
-  const PEDGE={done:0xdbe4f2,audit:0xa9b4c8,idle:0x6f7d95,pasaj:0xffa45c};
+  const PCOL={done:0x1c3a5e,audit:0x2a3550,idle:0x101f36,pasaj:0xd97a33};
+  const PEDGE={done:0x9fc4ea,audit:0xb9c4d6,idle:0x5d6f85,pasaj:0xffc38a};
 
   function makeLabelSprite(text){
-    const c=document.createElement('canvas'); c.width=256; c.height=128;
+    const c=document.createElement('canvas'); c.width=384; c.height=192;
     const g=c.getContext('2d');
-    g.clearRect(0,0,256,128);
-    g.font='800 72px Vazirmatn, Tahoma, sans-serif';
+    g.clearRect(0,0,384,192);
+    g.font='800 104px Vazirmatn, Tahoma, sans-serif';
     g.textAlign='center'; g.textBaseline='middle';
-    g.fillStyle='rgba(4,8,14,.7)'; g.beginPath(); g.roundRect? g.roundRect(40,26,176,76,18): g.rect(40,26,176,76); g.fill();
-    g.fillStyle='#eef2f8'; g.fillText(text,128,66);
+    g.fillStyle='rgba(6,14,26,.78)'; g.beginPath(); g.roundRect? g.roundRect(52,38,280,116,24): g.rect(52,38,280,116); g.fill();
+    g.fillStyle='#eaf1fb'; g.fillText(text,192,100);
     const t=new THREE.CanvasTexture(c);
     if('encoding' in t) t.encoding=THREE.sRGBEncoding;
-    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,opacity:.9,depthWrite:false}));
-    sp.scale.set(2.6,1.3,1);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,opacity:.95,depthWrite:false}));
+    sp.scale.set(4.2,2.1,1);
     return sp;
   }
 
@@ -807,7 +851,7 @@ html:has(body.locked){overflow:hidden}
     e.position.copy(m.position);
     scene.add(e);
     const sp=makeLabelSprite(p.label);
-    sp.position.set(x,1.05,z);
+    sp.position.set(x,1.7,z);
     sp.userData={pick:'parcel',id:p.id};
     scene.add(sp);
     pickables.push(sp);
