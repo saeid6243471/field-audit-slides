@@ -9,12 +9,12 @@
 <style>
 @font-face{font-family:'Vazirmatn';src:url('assets/Vazirmatn.woff2') format('woff2');font-weight:100 900;font-display:swap}
 :root{
-  --bg:#06080c;
-  --ink:#eef2f8;
-  --soft:#b9c4d4;
-  --muted:#7d8a9e;
-  --line:rgba(255,255,255,.14);
-  --accent:#8fd8ff;
+  --bg:#0a1a3a;
+  --ink:#ffffff;
+  --soft:#dbe4f2;
+  --muted:#9aa6bb;
+  --line:rgba(190,200,220,.34);
+  --accent:#cfe6ff;
   --amber:#ffcf87;
   --font:'Vazirmatn','IRANSans',Tahoma,system-ui,sans-serif;
 }
@@ -26,7 +26,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 /* grain + halftone veil, OF/Horse-like */
 .veil{position:fixed;inset:0;z-index:2;pointer-events:none;
   background:
-    radial-gradient(ellipse at 50% 46%,transparent 38%,rgba(3,5,9,.72) 100%);}
+    radial-gradient(ellipse at 50% 46%,transparent 38%,rgba(6,18,44,.62) 100%);}
 .grain{position:fixed;inset:-50%;z-index:3;pointer-events:none;opacity:.12;mix-blend-mode:overlay;
   animation:grainMove .5s steps(3) infinite;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E")}
@@ -37,7 +37,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
   -webkit-mask-image:linear-gradient(180deg,transparent 8%,#000 38%,#000 72%,transparent 96%);
   mask-image:linear-gradient(180deg,transparent 8%,#000 38%,#000 72%,transparent 96%)}
 .vignette{position:fixed;inset:0;z-index:2;pointer-events:none;
-  background:linear-gradient(180deg,rgba(4,6,10,.78) 0%,transparent 18%,transparent 78%,rgba(4,6,10,.85) 100%)}
+  background:linear-gradient(180deg,rgba(10,26,58,.7) 0%,transparent 18%,transparent 78%,rgba(10,26,58,.85) 100%)}
 
 /* top chapter bar */
 .bar{position:fixed;top:0;left:0;right:0;z-index:8;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
@@ -81,6 +81,13 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 
 /* chapters overlay */
 .scroll-container{position:relative;z-index:5;pointer-events:none}
+.hero{height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 8vw;position:relative;pointer-events:none}
+.hero .inner{max-width:min(1100px,92vw)}
+.hero h1.big{font-size:clamp(40px,9.6vw,132px);line-height:1.12;font-weight:900;letter-spacing:-.02em;color:#fff;text-shadow:0 6px 50px rgba(0,0,0,.6)}
+.hero p{margin-top:22px;font-size:clamp(14px,2.6vw,20px);color:var(--soft);letter-spacing:.04em}
+[contenteditable="true"]{pointer-events:auto;cursor:text;border-radius:6px}
+[contenteditable="true"]:hover{outline:1px dashed rgba(255,255,255,.22);outline-offset:6px}
+[contenteditable="true"]:focus{outline:1px dashed rgba(207,230,255,.7);outline-offset:6px}
 .chapter{height:100vh;display:flex;align-items:center;padding:0 9vw;position:relative}
 .chapter .inner{max-width:min(760px,86vw);pointer-events:none}
 .chapter .num{font-size:12px;font-weight:800;letter-spacing:.28em;color:var(--accent);direction:ltr;display:inline-block;
@@ -102,6 +109,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
 .chapter .tag i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
 .chapter .rule{height:1px;width:64px;background:var(--accent);margin-top:26px;opacity:.8}
 .chapter.center{align-items:center;justify-content:center;text-align:center}
+.chapter.mapOnly{padding:0}
 .chapter.center .inner{max-width:min(900px,88vw)}
 .chapter.center .cap{justify-content:center}
 @media (prefers-reduced-motion:reduce){
@@ -195,11 +203,12 @@ html:has(body.locked){overflow:hidden}
     <button type="button" data-go="2">۰۲</button><span class="sep"></span>
     <button type="button" data-go="3">۰۳</button><span class="sep"></span>
     <button type="button" data-go="4">۰۴</button><span class="sep"></span>
-    <button type="button" data-go="5">۰۵</button>
+    <button type="button" data-go="5">۰۵</button><span class="sep"></span>
+    <button type="button" data-go="6">۰۶</button>
   </nav>
 </header>
 
-<div class="side" id="side">فصل <b>۰۰</b> — ورود به شهر</div>
+
 
 <div class="hud">
   <b id="pct">۰٪</b>
@@ -223,6 +232,13 @@ html:has(body.locked){overflow:hidden}
 </div>
 
 <main class="scroll-container" id="scroller">
+
+  <section class="hero" id="hero">
+    <div class="inner">
+      <h1 class="big" contenteditable="true">شرکت آریا انفورماتیک شهر</h1>
+      <p contenteditable="true">برداشت میدانی و ممیزی اصناف · اسکرول کنید</p>
+    </div>
+  </section>
 
   <section class="chapter" data-ch="0">
     <div class="inner" data-anim>
@@ -286,9 +302,12 @@ html:has(body.locked){overflow:hidden}
     </div>
   </section>
 
-  <section class="chapter center" data-ch="5">
+  <!-- 05 : clean map slide, no text -->
+  <section class="chapter mapOnly" data-ch="5" aria-label="نقشهٔ پارسل‌ها"></section>
+
+  <section class="chapter center" data-ch="6">
     <div class="inner" data-anim>
-      <span class="num">۰۵ — پایان</span>
+      <span class="num">۰۶ — پایان</span>
       <h2>هر نقطه،<br><em>یک تصمیم.</em></h2>
       <p style="margin-inline:auto">از پایلوت تا تصمیم‌گیری شهری؛ یک ناحیه، یک تیم، دو هفته سنجش سرعت و دقت برداشت.</p>
       <div class="tag" style="margin-top:26px"><i></i> شرکت آریا انفورماتیک شهر</div>
@@ -308,6 +327,10 @@ html:has(body.locked){overflow:hidden}
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const isMobile=innerWidth<760;
   const qs=s=>document.querySelector(s);
+  /* every text on the page is editable in place */
+  document.querySelectorAll('h1,h2,p,.num,.cap div,.tag,.brand b,.brand small').forEach(el=>{
+    el.contentEditable='true'; el.spellCheck=false;
+  });
 
   /* ================= renderer ================= */
   const canvas=qs('#gl');
@@ -317,9 +340,9 @@ html:has(body.locked){overflow:hidden}
   if('outputEncoding' in renderer) renderer.outputEncoding=THREE.sRGBEncoding;
 
   const scene=new THREE.Scene();
-  const BG=new THREE.Color(0x06080c);
+  const BG=new THREE.Color(0x0a1a3a);
   scene.background=BG;
-  scene.fog=new THREE.FogExp2(0x06080c,0.0155);
+  scene.fog=new THREE.FogExp2(0x0a1a3a,0.0155);
 
   const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,0.1,340);
 
@@ -353,14 +376,14 @@ html:has(body.locked){overflow:hidden}
   /* ================= canyon of towers ================= */
   const rnd=(function(){ let s=2027; return ()=>{ s=(s*16807)%2147483647; return s/2147483647; }; })();
   const TOWERS=[];
-  const towerMat=new THREE.MeshStandardMaterial({color:0x0c1420,roughness:.55,metalness:.55,emissive:0x0a1728,emissiveIntensity:1});
-  const edgeMat=new THREE.LineBasicMaterial({color:0x2e587f,transparent:true,opacity:.35});
+  const towerMat=new THREE.MeshStandardMaterial({color:0x14305a,roughness:.55,metalness:.45,emissive:0x0c2148,emissiveIntensity:1});
+  const edgeMat=new THREE.LineBasicMaterial({color:0xa9b4c8,transparent:true,opacity:.32});
   const geoBox=new THREE.BoxGeometry(1,1,1);
   const geoEdge=new THREE.EdgesGeometry(geoBox);
 
   for(let i=0;i<130;i++){
     const z=-(i*2.1)-6;
-    if(z<-30 && z>-82) continue; /* open plaza for the map and the shop */
+    if(z<-8 && z>-112) continue; /* open plaza for the city map */
     const side=i%2?1:-1;
     const w=1.6+rnd()*2.6, d=1.4+rnd()*2.2, h=3+rnd()*16;
     const x=side*(5.4+rnd()*4.4)+Math.sin(i*.11)*2.4;
@@ -432,10 +455,10 @@ html:has(body.locked){overflow:hidden}
     scene.add(gw);
     photos.push({mesh:m,frame:gw,z:z});
   }
-  addPhoto('assets/img/city.jpg', -30, -7.2, 3.4, 8, 5, 0.32);
-  addPhoto('assets/img/aerial.jpg', -100, -15.5, 2.9, 8, 5, 0.5);
-  addPhoto('assets/img/shop.jpg', -86, -6.2, 2.6, 8, 5, 0.3);
-  addPhoto('assets/img/tower.jpg', -114, 6.4, 4.6, 7, 4.4, -0.28);
+  addPhoto('assets/img/shop1.jpg', -30, 52, 3.4, 8, 5, -0.45);
+  addPhoto('assets/img/shop2.jpg', -100, 52, 2.9, 8, 5, -0.2);
+  addPhoto('assets/img/shop3.jpg', -86, -52, 2.6, 8, 5, 0.45);
+  addPhoto('assets/img/shop4.jpg', -114, 6.4, 4.6, 7, 4.4, -0.28);
 
   /* ================= dust ================= */
   const DUST=isMobile?260:620;
@@ -474,6 +497,8 @@ html:has(body.locked){overflow:hidden}
   ],false,'catmullrom',0.4);
 
   const state={p:0};
+  const outro={v:0};
+  const OUTRO_POS=new THREE.Vector3(0,78,-44), OUTRO_LOOK=new THREE.Vector3(0,0,-62);
   const lookAt=new THREE.Vector3();
   const mouse={x:0,y:0,tx:0,ty:0};
 
@@ -488,12 +513,14 @@ html:has(body.locked){overflow:hidden}
     }
   });
   tl.to(state,{p:1,duration:1,ease:'none'});
+  /* the map chapter and the closing chapter drive the outro zoom in the render loop */
 
   /* chapter text motion */
   const sections=Array.from(document.querySelectorAll('.chapter'));
   if(!reduced){
     sections.forEach(sec=>{
       const inner=sec.querySelector('[data-anim]');
+      if(!inner) return;
       gsap.fromTo(inner,{opacity:0,y:56,filter:'blur(8px)'},
         {opacity:1,y:0,filter:'blur(0px)',ease:'power2.out',
          scrollTrigger:{trigger:sec,start:'top 70%',end:'top 26%',scrub:.9}});
@@ -504,13 +531,17 @@ html:has(body.locked){overflow:hidden}
     });
   }
 
+  /* hero: the company name fades with scroll and returns when scrolling back */
+  gsap.to('#hero .inner',{opacity:0,y:-110,filter:'blur(10px)',ease:'none',
+    scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}});
+
   /* chapter indicator */
   const chBtns=Array.from(document.querySelectorAll('#chapters button'));
-  const sideEl=qs('#side');
-  const SIDE_TITLES=['ورود به شهر','مسئله','مسیر','پرونده','داده','پایان'];
+  const sideEl=null;
+  const SIDE_TITLES=['آغاز','مسئله','مسیر','پرونده','داده','نقشه','پایان'];
   function setChapter(n){
     chBtns.forEach((b,i)=>{ b.classList.toggle('on',i===n); b.classList.toggle('done',i<n); });
-    sideEl.innerHTML='فصل <b>'+toFa(String(n).padStart(2,'0').replace(/\d/g,d=>FA[d]))+'</b> — '+SIDE_TITLES[n];
+    if(sideEl) sideEl.innerHTML='فصل <b>'+toFa(String(n).padStart(2,'0').replace(/\d/g,d=>FA[d]))+'</b> — '+SIDE_TITLES[n];
   }
   chBtns.forEach(b=>b.addEventListener('click',()=>{
     const i=+b.dataset.go;
@@ -561,13 +592,23 @@ html:has(body.locked){overflow:hidden}
       camera.position.set(view.x,view.y,view.z);
       camera.lookAt(view.tx,view.ty,view.tz);
     }else{
-      camera.position.set(cp.x+mouse.x*par, cp.y-mouse.y*par*.5, cp.z);
-      lookAt.set(lp.x, lp.y, lp.z);
+          const _c=new THREE.Vector3(cp.x+mouse.x*par, cp.y-mouse.y*par*.5, cp.z);
+      _c.lerp(OUTRO_POS,outro.v); camera.position.copy(_c);
+      lookAt.set(lp.x, lp.y, lp.z).lerp(OUTRO_LOOK,outro.v);
       camera.lookAt(lookAt);
     }
 
+    /* outro: rise over the parcel map for its own slide, come back for the closing one */
+    const mapSec=document.querySelector('[data-ch="5"]'), finSec=document.querySelector('[data-ch="6"]');
+    if(mapSec && finSec){
+      const vh=innerHeight, y=window.scrollY||window.pageYOffset||0;
+      let target=clamp((y-(mapSec.offsetTop-vh))/(vh*0.75),0,1);
+      target*=1-clamp((y-(finSec.offsetTop-vh*0.6))/(vh*0.6),0,1);
+      outro.v+=(target-outro.v)*(reduced?1:0.14);
+    }
+
     /* fog thickens as you go deeper */
-    scene.fog.density=0.0155+p*0.006;
+    scene.fog.density=(0.0155+p*0.006)*(1-outro.v)+0.0025*outro.v;
 
     /* tower breathing */
     if(!reduced){
@@ -602,7 +643,7 @@ html:has(body.locked){overflow:hidden}
     /* gates */
     for(let i=0;i<gates.length;i++){
       const gz=-12-i*GATE_STEP;
-      const hidden=(gz<-30 && gz>-82);
+      const hidden=(gz<-8 && gz>-112);
       gates[i].visible=!hidden;
       if(hidden) continue;
       gates[i].position.y=Math.sin(t*.8+i)*.05;
@@ -650,6 +691,44 @@ html:has(body.locked){overflow:hidden}
   scene.add(shopMark);
   pickables.push(shopMark);
 
+  /* --- city map texture under the parcels (streets, blocks, river, parks) --- */
+  const CITY_C={x:0,z:-60}, CITY_SIZE=90;
+  (function buildCity(){
+    const S=2048, cv=document.createElement('canvas'); cv.width=cv.height=S;
+    const g=cv.getContext('2d');
+    let seed=31; const r=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+    g.fillStyle='#0a1a3a'; g.fillRect(0,0,S,S);
+    g.strokeStyle='#1d4a7e'; g.lineWidth=86; g.lineCap='round';
+    g.beginPath(); g.moveTo(0,S*.66); g.bezierCurveTo(S*.28,S*.58,S*.46,S*.82,S,S*.62); g.stroke();
+    const N=12, c=S/N;
+    for(let i=-1;i<=N;i++) for(let j=-1;j<=N;j++){
+      const x=i*c+r()*16, y=j*c+r()*16, w=c-22-r()*26, h=c-22-r()*26;
+      const park=r()<.09;
+      g.fillStyle=park?'#12405a':(r()<.5?'#132d55':'#16336a');
+      g.fillRect(x,y,w,h);
+      if(!park){
+        for(let b=0;b<7;b++){
+          g.fillStyle='rgba(150,175,215,'+(.06+r()*.09).toFixed(2)+')';
+          g.fillRect(x+6+r()*(w-30), y+6+r()*(h-30), 12+r()*18, 10+r()*18);
+        }
+      }
+    }
+    g.strokeStyle='#244d86'; g.lineWidth=20;
+    for(let k=0;k<=N;k+=3){
+      g.beginPath(); g.moveTo(k*c,0); g.lineTo(k*c+30,S); g.stroke();
+      g.beginPath(); g.moveTo(0,k*c); g.lineTo(S,k*c+26); g.stroke();
+    }
+    g.fillStyle='rgba(225,235,250,.72)'; g.font='700 46px Vazirmatn, Tahoma, sans-serif'; g.textAlign='center';
+    g.fillText('خیابان امام خمینی', S*.5, S*.5-30);
+    g.save(); g.translate(S*.14,S*.52); g.rotate(Math.PI/2); g.fillText('بلوار شهید بهشتی',0,0); g.restore();
+    g.fillText('میدان آزادی', S*.78, S*.2);
+    const tex=new THREE.CanvasTexture(cv);
+    if('encoding' in tex) tex.encoding=THREE.sRGBEncoding;
+    const mesh=new THREE.Mesh(new THREE.PlaneGeometry(CITY_SIZE,CITY_SIZE),new THREE.MeshBasicMaterial({map:tex}));
+    mesh.rotation.x=-Math.PI/2; mesh.position.set(CITY_C.x,0.01,CITY_C.z);
+    scene.add(mesh);
+  })();
+
   /* --- parcel map grid on the ground --- */
   const PARCELS=[
     {id:'p31',label:'۳۱',st:'done',area:'۴۸۰',plaque:'۱۲/۳',units:[
@@ -687,14 +766,14 @@ html:has(body.locked){overflow:hidden}
       {name:'جواد امینی',job:'تعمیرگاه موبایل',guild:'خدمات فنی',area:'۲۰',board:'۱٫۴ × ۰٫۵',bt:'تابلو پارچه‌ای',state:'نیازمند ممیزی',hue:220}
     ]},
     {id:'p72',label:'۷۲',st:'idle',area:'۳۳۰',plaque:'۶۶',units:[]},
-    {id:'p81',label:'۸۱',st:'done',area:'۴۴۰',plaque:'۷۵',units:[
+    {id:'p81',label:'۸۱',st:'pasaj',area:'۴۴۰',plaque:'۷۵',pasaj:{name:'پاساژ مرکزی فجر',floors:'۳ طبقه',area:'۳٬۲۰۰ متر مربع',stores:'۴۲ واحد',parking:'۱۲۰ جای پارک',year:'۱۳۷۸',owner:'شرکت سرمایهگذاری شهری',state:'در حال ممیزی'},units:[
       {name:'سارا مرادی',job:'خوراکی و تنقلات',guild:'خواربار',area:'۲۸',board:'۲٫۰ × ۰٫۶',bt:'چلنیوم',state:'فعال',hue:48}
     ]}
   ];
   const MAP_CENTER={x:0,z:-60};
   const parcelMeshes=[];
-  const PCOL={done:0x16463f,audit:0x5a4418,idle:0x18222f};
-  const PEDGE={done:0x6ff0d4,audit:0xffcf87,idle:0x5b6b82};
+  const PCOL={done:0x1d4f7a,audit:0x3a4a63,idle:0x14284a,pasaj:0xf6b07c};
+  const PEDGE={done:0xdbe4f2,audit:0xa9b4c8,idle:0x6f7d95,pasaj:0xffa45c};
 
   function makeLabelSprite(text){
     const c=document.createElement('canvas'); c.width=256; c.height=128;
@@ -758,7 +837,7 @@ html:has(body.locked){overflow:hidden}
     ceil.rotation.x=Math.PI/2; ceil.position.y=4.6; room.add(ceil);
 
     /* photo on the back wall */
-    const tex=new THREE.TextureLoader().load('assets/img/shop.jpg');
+    const tex=new THREE.TextureLoader().load('assets/img/shop1.jpg');
     const photo=new THREE.Mesh(new THREE.PlaneGeometry(6.4,4),
       new THREE.MeshBasicMaterial({map:tex}));
     photo.position.set(0,2.05,-5.15); room.add(photo);
@@ -853,11 +932,15 @@ html:has(body.locked){overflow:hidden}
       '<div class="pmeta">'+
         '<div><i>مساحت پارسل</i><b>'+p.area+' م²</b></div>'+
         '<div><i>کاربری</i><b>تجاری</b></div>'+
-        '<div><i>واحد صنفی</i><b>'+toFa(p.units.length)+' واحد</b></div>'+
+        '<div><i>واحد صنفی</i><b>'+(p.pasaj?'۴۲':toFa(p.units.length))+' واحد</b></div>'+
       '</div>'+
       '<div id="pList"></div>';
     const list=panel.querySelector('#pList');
-    if(!p.units.length){
+    if(p.pasaj){
+      const q=p.pasaj;
+      const cells=[['نام پاساژ',q.name,'wide'],['طبقات',q.floors],['زیربنا',q.area],['تعداد واحد',q.stores],['پارکینگ',q.parking],['سال بهرهبرداری',q.year],['مالک',q.owner,'wide'],['وضعیت ممیزی',q.state,'wide']];
+      list.innerHTML='<div class="dimg"><img src="assets/img/shop3.jpg" alt="پاساژ"></div><div class="dgrid">'+cells.map(x=>'<div class="f '+(x[2]||'')+'"><i>'+x[0]+'</i><b>'+x[1]+'</b></div>').join('')+'</div>';
+    }else if(!p.units.length){
       list.innerHTML='<div style="font-size:11.5px;color:var(--muted);line-height:1.9;padding:8px 2px">در این پارسل هنوز واحد صنفی ثبت نشده است.</div>';
     }else{
       p.units.forEach((u,ui)=>{
@@ -883,7 +966,7 @@ html:has(body.locked){overflow:hidden}
     panel.innerHTML=
       '<div class="ph"><div><b>پرونده واحد صنفی</b><span> · پارسل '+p.label+'</span></div>'+
       '<button class="px" id="uClose" type="button">✕</button></div>'+
-      '<div class="dimg"><img src="assets/img/shop.jpg" alt="عکس مغازه"></div>'+
+      '<div class="dimg"><img src="assets/img/shop'+((ui%4)+1)+'.jpg" alt="عکس مغازه"></div>'+
       '<div class="dgrid">'+
         '<div class="f wide"><i>نام و نام خانوادگی</i><b>'+u.name+'</b></div>'+
         '<div class="f"><i>نوع شغل</i><b>'+u.job+'</b></div>'+
